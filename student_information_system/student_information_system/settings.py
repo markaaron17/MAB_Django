@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -91,18 +92,36 @@ WSGI_APPLICATION = 'student_information_system.wsgi.application'
 #     }
 # }
 
+DATABASE_URLS = {
+    'default': os.environ.get('DATABASE_URL', ''),
+    'teachers': os.environ.get('TEACHER_DATABASE_URL', ''),
+}
+if os.environ.get('RENDER_DEPLOYMENT') == 'true':
+    missing_postgres_urls = [
+        env_name for alias, env_name in (
+            ('default', 'DATABASE_URL'),
+            ('teachers', 'TEACHER_DATABASE_URL'),
+        )
+        if not DATABASE_URLS[alias].startswith(('postgres://', 'postgresql://'))
+    ]
+    if missing_postgres_urls:
+        raise ImproperlyConfigured(
+            'Set these Render environment variables to PostgreSQL URLs: '
+            + ', '.join(missing_postgres_urls)
+        )
+
 DATABASES = {
     'default': dj_database_url.config(
         env='DATABASE_URL',
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-        ssl_require=not DEBUG,
+        ssl_require=bool(DATABASE_URLS['default'].startswith(('postgres://', 'postgresql://')) and not DEBUG),
     ),
     'teachers': dj_database_url.config(
         env='TEACHER_DATABASE_URL',
         default=f"sqlite:///{TEACHER_APP_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-        ssl_require=not DEBUG,
+        ssl_require=bool(DATABASE_URLS['teachers'].startswith(('postgres://', 'postgresql://')) and not DEBUG),
     ),
 }
 
