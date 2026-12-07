@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: mab-student-portal
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt && python student_information_system/manage.py collectstatic --noinput
+    startCommand: python student_information_system/manage.py migrate --noinput && python student_information_system/manage.py migrate --database=teachers --noinput && gunicorn --chdir student_information_system student_information_system.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: TEACHER_DATABASE_URL
+        sync: false

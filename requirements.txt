@@ -1,0 +1,7 @@
+Django>=5.2,<6.2
+dj-database-url>=2.3,<4
+gunicorn>=23,<24
+psycopg[binary]>=3.2,<4
+whitenoise>=6.9,<7
+django-crispy-forms>=2.4,<3
+crispy-bootstrap5>=2024.2,<2026

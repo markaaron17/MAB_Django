@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block page_title %}Information Systems{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-sidebar: #0f172a;
+            --bg-sidebar-hover: #1e293b;
+            --text-primary: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --emerald: #10b981;
+            --emerald-soft: #ecfdf5;
+            --amber: #f59e0b;
+            --amber-soft: #fffbeb;
+            --rose: #ef4444;
+            --rose-soft: #fef2f2;
+            --radius: 14px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 1040;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.25rem 0.75rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .sidebar-brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .sidebar-brand-text strong {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand-text span {
+            display: block;
+            font-size: 0.72rem;
+            color: #94a3b8;
+        }
+
+        .sidebar-section {
+            margin-top: 1.5rem;
+            padding: 0 0.75rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .sidebar-link svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link:hover {
+            background: var(--bg-sidebar-hover);
+            color: #ffffff;
+        }
+
+        .sidebar-link.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 1rem 0.75rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* Main Area */
+        .main-wrapper {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.9rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            border-radius: 8px;
+            padding: 0.4rem 0.65rem;
+            color: var(--text-primary);
+        }
+
+        .topbar-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 1.75rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Page Heading */
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .eyebrow {
+            margin: 0 0 0.25rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .page-heading h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .page-description {
+            margin: 0.3rem 0 0;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .page-heading-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.55rem 1.05rem;
+        }
+
+        .btn-primary:hover, .btn-primary:focus {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.55rem 1.05rem;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: var(--text-primary);
+        }
+
+        /* Summary / KPI Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .summary-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .summary-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        .summary-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .summary-card strong {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--text-primary);
+        }
+
+        .summary-card p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Filter Bar */
+        .filter-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            align-items: center;
+        }
+
+        .filter-search {
+            position: relative;
+        }
+
+        .filter-search svg {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-muted);
+            fill: none;
+            stroke-width: 2;
+            pointer-events: none;
+        }
+
+        .filter-search .form-control {
+            padding-left: 2.4rem;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .filter-actions svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border-color: var(--border-color);
+            padding: 0.55rem 0.85rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        /* Records & Cards */
+        .records-panel, .surface-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .records-heading {
+            padding: 1.15rem 1.35rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .records-heading h2 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+        }
+
+        .records-heading p {
+            margin: 0.15rem 0 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .page-status {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-canvas);
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 0.7rem;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 0.75rem 0.7rem;
+            border-color: var(--border-color);
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .student-id-cell, .id-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .pill-badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--accent-soft);
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .pill-year {
+            background: var(--emerald-soft);
+            color: #047857;
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        }
+
+        .action-cell .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.78rem;
+            padding: 0.32rem 0.7rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem !important;
+            color: var(--text-muted);
+        }
+
+        /* Forms */
+        .student-form {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .student-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.15rem 1.25rem;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--text-primary);
+        }
+
+        .required-mark { color: var(--rose); margin-left: 0.2rem; }
+        .optional-mark { color: var(--text-muted); font-weight: 500; font-size: 0.75rem; }
+
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0.35rem 0 0;
+            color: var(--rose);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .student-form-actions {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .delete-summary {
+            background: var(--rose-soft);
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 1.25rem;
+            color: #7f1d1d;
+        }
+
+        .delete-summary p { margin: 0 0 0.4rem; }
+
+        /* Pagination */
+        .pagination {
+            margin-top: 1.25rem;
+            gap: 0.3rem;
+        }
+
+        .page-link {
+            border-radius: 8px !important;
+            border-color: var(--border-color);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .page-item.active .page-link {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .site-footer {
+            padding: 1rem 1.75rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar {
+                position: fixed;
+                left: -270px;
+                transition: left 0.2s ease;
+            }
+            .sidebar.open { left: 0; }
+            .mobile-menu-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
+            .filter-panel { grid-template-columns: 1fr 1fr; }
+            .filter-search, .filter-actions { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 575.98px) {
+            .content-area { padding: 1rem; }
+            .student-form-grid, .filter-panel { grid-template-columns: 1fr; }
+            .filter-search, .filter-actions { grid-column: auto; }
+        }
+    </style>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="app-shell">
+        <aside class="sidebar" id="appSidebar">
+            <a class="sidebar-brand" href="{% url 'portal_home' %}">
+                <span class="sidebar-brand-mark">IS</span>
+                <span class="sidebar-brand-text">
+                    <strong>InfoSystems</strong>
+                    <span>Academic Portal</span>
+                </span>
+            </a>
+
+            <div class="sidebar-section">Overview</div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'portal_home' %}active{% endif %}" href="{% url 'portal_home' %}">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-section">Students</div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'student_update' or request.resolver_match.url_name == 'student_delete' %}active{% endif %}" href="{% url 'student_list' %}">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><path d="M16.5 6.5a3 3 0 0 1 0 5.5"></path><path d="M18 15a4.5 4.5 0 0 1 3 4.5"></path></svg>
+                        <span>Student Records</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'student_create' %}active{% endif %}" href="{% url 'student_create' %}">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+                        <span>Add Student</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-section">Teachers</div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'teacher_list' or request.resolver_match.url_name == 'teacher_update' or request.resolver_match.url_name == 'teacher_delete' %}active{% endif %}" href="{% url 'teacher_list' %}">
+                        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"></path><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"></path></svg>
+                        <span>Teacher Records</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'teacher_create' %}active{% endif %}" href="{% url 'teacher_create' %}">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+                        <span>Add Teacher</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                MAB Django Portal &copy; 2026
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" onclick="document.getElementById('appSidebar').classList.toggle('open')">
+                        Menu
+                    </button>
+                    <span class="topbar-badge">{% block header_note %}Information Systems{% endblock %}</span>
+                </div>
+                <div class="topbar-right">
+                    {% block exit_link %}
+                        <a class="btn btn-secondary btn-sm" href="{% url 'portal_home' %}">Dashboard</a>
+                    {% endblock %}
+                </div>
+            </header>
+
+            <main class="content-area">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="site-footer">
+                Information Systems &middot; Student &amp; Teacher Management &copy; 2026
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% extends 'teachers/base.html' %}
+
+{% block page_title %}Dashboard · Teacher Management System{% endblock %}
+{% block header_note %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">ANALYTICS &amp; OVERVIEW</p>
+        <h1>Teacher Management Dashboard</h1>
+        <p class="page-description">Summary of faculty records, departments, and recent additions.</p>
+    </div>
+    <div class="page-heading-actions">
+        <a href="{% url 'teacher_create' %}" class="btn btn-primary">+ Add Teacher</a>
+        <a href="{% url 'teacher_list' %}" class="btn btn-secondary">View Directory</a>
+    </div>
+</section>
+
+<section class="summary-grid" aria-label="Teacher dashboard KPIs">
+    <article class="summary-card">
+        <div class="summary-card-top">
+            <span>Total Teachers</span>
+            <span class="summary-icon" aria-hidden="true">T</span>
+        </div>
+        <strong>{{ total_teachers }}</strong>
+        <p>Registered faculty members</p>
+    </article>
+    <article class="summary-card">
+        <div class="summary-card-top">
+            <span>Departments</span>
+            <span class="summary-icon" style="background: var(--amber-soft); color: #b45309;" aria-hidden="true">D</span>
+        </div>
+        <strong>{{ total_departments }}</strong>
+        <p>Active academic departments</p>
+    </article>
+    <article class="summary-card">
+        <div class="summary-card-top">
+            <span>Next Teacher ID</span>
+            <span class="summary-icon" style="background: var(--emerald-soft); color: #047857;" aria-hidden="true">#</span>
+        </div>
+        <strong style="font-size: 1.45rem;">{{ next_id }}</strong>
+        <p>Auto-assigned on next create</p>
+    </article>
+</section>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <section class="surface-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Teachers by Department</h2>
+                <a href="{% url 'teacher_list' %}" class="small text-decoration-none fw-semibold">View all</a>
+            </div>
+            {% for item in department_counts %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>{{ item.department|default:"Unassigned" }}</span>
+                        <span class="text-muted">{{ item.total }} ({{ item.pct }}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 999px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ item.pct }}%; background: var(--accent);"></div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted small mb-0">No department data yet.</p>
+            {% endfor %}
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section class="records-panel">
+            <div class="records-heading">
+                <div>
+                    <h2>RECENT TEACHERS</h2>
+                    <p>Latest 5 faculty records</p>
+                </div>
+                <a href="{% url 'teacher_list' %}" class="btn btn-secondary btn-sm">Open Directory</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Teacher ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in recent_teachers %}
+                        <tr>
+                            <td class="teacher-id-cell">{{ teacher.teacher_id }}</td>
+                            <td>{{ teacher.first_name }} {{ teacher.last_name }}</td>
+                            <td><span class="pill-badge">{{ teacher.department }}</span></td>
+                            <td>{{ teacher.email }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="empty-state">No teacher records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
