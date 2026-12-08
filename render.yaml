@@ -5,7 +5,7 @@ services:
     region: singapore
     plan: free
     buildCommand: pip install -r requirements.txt && python student_information_system/manage.py collectstatic --noinput
-    startCommand: python student_information_system/manage.py migrate --noinput && python student_information_system/manage.py migrate --database=teachers --noinput && gunicorn --chdir student_information_system student_information_system.wsgi:application
+    startCommand: python student_information_system/manage.py migrate --noinput && python student_information_system/manage.py migrate --database=teachers --noinput && gunicorn --chdir student_information_system student_information_system.wsgi:application --bind 0.0.0.0:${PORT:-8000}
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8

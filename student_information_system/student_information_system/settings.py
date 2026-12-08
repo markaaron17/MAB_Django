@@ -33,14 +33,37 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-developm
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    '.onrender.com',
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        'localhost,127.0.0.1,.onrender.com',
+    ).split(',')
+    if host.strip()
 ]
 
+# Render provides the actual public hostname at runtime. Adding it explicitly
+# avoids DisallowedHost (HTTP 400) if the configured host list is overridden.
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
+
 CSRF_TRUSTED_ORIGINS = [
-    'https://*.onrender.com',
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'https://*.onrender.com',
+    ).split(',')
+    if origin.strip()
 ]
+if render_hostname:
+    render_origin = f'https://{render_hostname}'
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+# Render terminates TLS at its proxy; let Django recognize the original HTTPS
+# request when enforcing CSRF and secure-cookie behavior.
+if os.environ.get('RENDER') == 'true' or os.environ.get('RENDER_DEPLOYMENT') == 'true':
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -102,13 +125,14 @@ WSGI_APPLICATION = 'student_information_system.wsgi.application'
 
 DATABASE_URLS = {
     'default': os.environ.get('DATABASE_URL', ''),
-    'teachers': os.environ.get('TEACHER_DATABASE_URL', ''),
+    'teachers': os.environ.get('TEACHER_DATABASE_URL', '') or os.environ.get('DATABASE_URL', ''),
 }
-if os.environ.get('RENDER_DEPLOYMENT') == 'true':
+is_collectstatic = 'collectstatic' in sys.argv
+if os.environ.get('RENDER_DEPLOYMENT') == 'true' and not is_collectstatic:
     missing_postgres_urls = [
         env_name for alias, env_name in (
             ('default', 'DATABASE_URL'),
-            ('teachers', 'TEACHER_DATABASE_URL'),
+            ('teachers', 'TEACHER_DATABASE_URL or DATABASE_URL'),
         )
         if not DATABASE_URLS[alias].startswith(('postgres://', 'postgresql://'))
     ]
@@ -119,15 +143,13 @@ if os.environ.get('RENDER_DEPLOYMENT') == 'true':
         )
 
 DATABASES = {
-    'default': dj_database_url.config(
-        env='DATABASE_URL',
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    'default': dj_database_url.parse(
+        DATABASE_URLS['default'] or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
         ssl_require=bool(DATABASE_URLS['default'].startswith(('postgres://', 'postgresql://')) and not DEBUG),
     ),
-    'teachers': dj_database_url.config(
-        env='TEACHER_DATABASE_URL',
-        default=f"sqlite:///{TEACHER_APP_DIR / 'db.sqlite3'}",
+    'teachers': dj_database_url.parse(
+        DATABASE_URLS['teachers'] or f"sqlite:///{TEACHER_APP_DIR / 'db.sqlite3'}",
         conn_max_age=600,
         ssl_require=bool(DATABASE_URLS['teachers'].startswith(('postgres://', 'postgresql://')) and not DEBUG),
     ),
