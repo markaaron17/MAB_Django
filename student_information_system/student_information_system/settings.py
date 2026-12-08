@@ -142,16 +142,25 @@ if os.environ.get('RENDER_DEPLOYMENT') == 'true' and not is_collectstatic:
             + ', '.join(missing_postgres_urls)
         )
 
+def _ssl_required(db_url):
+    return bool(
+        db_url.startswith(('postgres://', 'postgresql://'))
+        and 'localhost' not in db_url
+        and '127.0.0.1' not in db_url
+        and not DEBUG
+    )
+
+
 DATABASES = {
     'default': dj_database_url.parse(
         DATABASE_URLS['default'] or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-        ssl_require=bool(DATABASE_URLS['default'].startswith(('postgres://', 'postgresql://')) and not DEBUG),
+        ssl_require=_ssl_required(DATABASE_URLS['default']),
     ),
     'teachers': dj_database_url.parse(
         DATABASE_URLS['teachers'] or f"sqlite:///{TEACHER_APP_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-        ssl_require=bool(DATABASE_URLS['teachers'].startswith(('postgres://', 'postgresql://')) and not DEBUG),
+        ssl_require=_ssl_required(DATABASE_URLS['teachers']),
     ),
 }
 
